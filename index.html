@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e0e12">
+<title>BuildNest</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0e0e12;--s1:#17171e;--s2:#1f1f28;--s3:#272733;
+  --bdr:#2e2e3c;--bdr2:#3a3a4c;
+  --orange:#ff8c42;--orange2:#ffb347;--green:#3ddc84;--blue:#5ba4f5;--red:#ff6b6b;--purple:#b57bee;
+  --text:#f2f2f8;--sub:#9090aa;--dim:#55556a;
+  --r:14px;--rx:18px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100dvh;max-width:440px;margin:0 auto;overflow:hidden;position:relative}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden;animation:fadeUp .25s ease}
+.screen.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SPLASH ── */
+#splash{background:var(--bg);align-items:center;justify-content:center;gap:0}
+.splash-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%, rgba(255,140,66,.12) 0%, transparent 65%);pointer-events:none}
+.splash-logo{width:80px;height:80px;background:linear-gradient(135deg,var(--orange),var(--orange2));border-radius:22px;display:grid;place-items:center;font-size:38px;box-shadow:0 0 60px rgba(255,140,66,.35);animation:pulse 2.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 40px rgba(255,140,66,.3)}50%{box-shadow:0 0 80px rgba(255,140,66,.55)}}
+.splash-title{font-size:36px;font-weight:800;letter-spacing:-1px;margin-top:18px}
+.splash-title span{color:var(--orange)}
+.splash-sub{font-size:14px;color:var(--sub);margin-top:8px;text-align:center;line-height:1.5;max-width:260px}
+.splash-btn{margin-top:48px;width:220px;padding:16px;background:var(--orange);color:#0e0e12;border:none;border-radius:50px;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:.3px;transition:all .2s}
+.splash-btn:active{transform:scale(.96);opacity:.9}
+.splash-login{margin-top:14px;font-size:13px;color:var(--sub);cursor:pointer}
+.splash-login span{color:var(--orange);font-weight:600}
+
+/* ── ROLE SELECT ── */
+#role-select{background:var(--bg);padding:30px 20px}
+.back-btn{width:36px;height:36px;background:var(--s2);border:1px solid var(--bdr);border-radius:10px;display:grid;place-items:center;cursor:pointer;font-size:18px;flex-shrink:0}
+.back-btn:active{opacity:.7}
+.page-title{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:24px}
+.page-sub{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.5}
+.role-cards{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.role-card{background:var(--s1);border:1.5px solid var(--bdr);border-radius:var(--rx);padding:20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:16px}
+.role-card:active{transform:scale(.98)}
+.role-card.selected,.role-card:hover{border-color:var(--orange);background:rgba(255,140,66,.06)}
+.role-icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex-shrink:0}
+.ri-home{background:rgba(61,220,132,.15)}
+.ri-hard{background:rgba(91,164,245,.15)}
+.ri-ind{background:rgba(181,123,238,.15)}
+.role-info h3{font-size:16px;font-weight:700}
+.role-info p{font-size:12px;color:var(--sub);margin-top:3px;line-height:1.4}
+.role-check{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--bdr2);flex-shrink:0;display:grid;place-items:center;font-size:12px;transition:all .2s}
+.role-card.selected .role-check{background:var(--orange);border-color:var(--orange);color:#0e0e12}
+.continue-btn{width:100%;padding:16px;background:var(--orange);color:#0e0e12;border:none;border-radius:50px;font-size:16px;font-weight:800;cursor:pointer;margin-top:28px;transition:all .2s;letter-spacing:.3px}
+.continue-btn:disabled{background:var(--s3);color:var(--dim);cursor:not-allowed}
+.continue-btn:not(:disabled):active{transform:scale(.97)}
+
+/* ── REGISTER ── */
+#register{background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.reg-inner{padding:24px 20px 40px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--sub);margin-bottom:8px;display:block}
+.form-input{width:100%;background:var(--s2);border:1.5px solid var(--bdr);border-radius:12px;padding:13px 16px;color:var(--text);font-size:15px;font-family:'Manrope',sans-serif;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--orange)}
+.form-input::placeholder{color:var(--dim)}
+select.form-input{appearance:none;-webkit-appearance:none}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spec-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.spec-chip{padding:7px 13px;border-radius:20px;background:var(--s3);border:1.5px solid var(--bdr);font-size:12px;font-weight:600;cursor:pointer;color:var(--sub);transition:all .15s}
+.spec-chip.on{background:rgba(91,164,245,.15);border-color:var(--blue);color:var(--blue)}
+
+/* ── MAIN DASHBOARD ── */
+#dashboard{background:var(--bg)}
+.topbar{padding:16px 18px 12px;display:flex;align-items:center;gap:12px;background:var(--bg);border-bottom:1px solid var(--bdr);flex-shrink:0}
+.topbar-logo{width:32px;height:32px;background:linear-gradient(135deg,var(--orange),var(--orange2));border-radius:9px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.topbar-title{font-size:17px;font-weight:800;letter-spacing:-.4px}
+.topbar-title span{color:var(--orange)}
+.topbar-user{margin-left:auto;display:flex;align-items:center;gap:8px}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:var(--s3);border:1.5px solid var(--bdr2);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--orange);cursor:pointer}
+.notif-dot{width:8px;height:8px;background:var(--red);border-radius:50%;position:absolute;top:-1px;right:-1px;border:2px solid var(--bg)}
+.user-wrap{position:relative}
+
+.dash-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dash-inner{padding:18px 14px 90px}
+
+/* BOTTOM NAV */
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--bdr);display:grid;padding-bottom:env(safe-area-inset-bottom,0px);flex-shrink:0}
+.bottom-nav.nav3{grid-template-columns:repeat(3,1fr)}
+.bottom-nav.nav4{grid-template-columns:repeat(4,1fr)}
+.nav-item{padding:10px 4px 8px;text-align:center;cursor:pointer;transition:all .2s;user-select:none}
+.nav-icon{font-size:20px;display:block;line-height:1}
+.nav-label{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--dim);margin-top:3px;transition:color .2s}
+.nav-item.active .nav-label{color:var(--orange)}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 6px var(--orange))}
+
+/* ── CARDS ── */
+.card{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card-sm{padding:12px 14px}
+.card-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.4px}
+.tag-orange{background:rgba(255,140,66,.15);color:var(--orange)}
+.tag-green{background:rgba(61,220,132,.15);color:var(--green)}
+.tag-blue{background:rgba(91,164,245,.15);color:var(--blue)}
+.tag-purple{background:rgba(181,123,238,.15);color:var(--purple)}
+.tag-red{background:rgba(255,107,107,.15);color:var(--red)}
+
+/* HOME USER DASH */
+.greeting{margin-bottom:20px}
+.greeting h2{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.greeting p{font-size:13px;color:var(--sub);margin-top:4px}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.stat-card{background:var(--s2);border:1px solid var(--bdr);border-radius:12px;padding:14px}
+.stat-num{font-size:28px;font-weight:800;letter-spacing:-1px}
+.stat-label{font-size:11px;color:var(--sub);margin-top:2px;font-weight:600}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.section-title{font-size:15px;font-weight:700}
+.see-all{font-size:12px;color:var(--orange);font-weight:600;cursor:pointer}
+.project-card{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.project-card:active{transform:scale(.98);opacity:.85}
+.pc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pc-title{font-size:15px;font-weight:700;line-height:1.3}
+.pc-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.pc-loc{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:3px}
+.pc-bids{font-size:12px;color:var(--sub)}
+.progress-bar{height:4px;background:var(--s3);border-radius:2px;margin-top:10px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--orange2));border-radius:2px;transition:width .5s}
+
+/* FAB */
+.fab{position:fixed;bottom:80px;right:18px;width:54px;height:54px;background:var(--orange);border:none;border-radius:50%;font-size:26px;color:#0e0e12;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 24px rgba(255,140,66,.5);z-index:100;transition:all .2s}
+.fab:active{transform:scale(.92)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:flex-end;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--s1);border-radius:22px 22px 0 0;padding:24px 20px 40px;width:100%;max-height:92dvh;overflow-y:auto;animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--bdr2);border-radius:2px;margin:0 auto 20px}
+.modal-title{font-size:20px;font-weight:800;letter-spacing:-.4px;margin-bottom:20px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.btn-primary{flex:1;padding:14px;background:var(--orange);color:#0e0e12;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-primary:active{transform:scale(.97);opacity:.9}
+.btn-secondary{flex:1;padding:14px;background:var(--s3);color:var(--text);border:1px solid var(--bdr2);border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-secondary:active{transform:scale(.97)}
+.btn-full{width:100%;padding:14px;background:var(--orange);color:#0e0e12;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:8px}
+.btn-full:active{transform:scale(.97);opacity:.9}
+.btn-full.outline{background:transparent;color:var(--orange);border:1.5px solid var(--orange)}
+
+/* CONTRACTOR CARDS */
+.contractor-card{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.contractor-card:active{transform:scale(.98)}
+.cc-top{display:flex;align-items:center;gap:12px}
+.cc-avatar{width:44px;height:44px;border-radius:12px;background:var(--s3);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.cc-name{font-size:15px;font-weight:700}
+.cc-spec{font-size:12px;color:var(--sub);margin-top:2px}
+.cc-rating{display:flex;align-items:center;gap:3px;margin-left:auto;font-size:13px;font-weight:700;color:var(--yellow,#ffd060)}
+.cc-bottom{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--bdr)}
+.cc-stat{font-size:11px;color:var(--sub)}
+.cc-stat b{color:var(--text);font-weight:700}
+
+/* CONTRACT CARDS */
+.contract-card{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);padding:15px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.contract-card:active{transform:scale(.98)}
+.ctr-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ctr-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:22px;flex-shrink:0}
+.ctr-title{font-size:15px;font-weight:700;line-height:1.3}
+.ctr-company{font-size:12px;color:var(--sub);margin-top:2px}
+.ctr-bottom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ctr-budget{font-size:15px;font-weight:800;color:var(--green)}
+.ctr-loc{font-size:12px;color:var(--sub)}
+.ctr-deadline{font-size:11px;color:var(--sub);margin-left:auto}
+
+/* TABS INSIDE DASH */
+.inner-tabs{display:flex;gap:0;background:var(--s2);border-radius:12px;padding:4px;margin-bottom:16px}
+.inner-tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:700;color:var(--sub);border-radius:9px;cursor:pointer;transition:all .2s}
+.inner-tab.active{background:var(--s3);color:var(--text)}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:40px 20px;color:var(--sub)}
+.empty-icon{font-size:44px;margin-bottom:12px}
+.empty h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px}
+.empty p{font-size:13px;line-height:1.5}
+
+/* PROFILE */
+.profile-header{display:flex;flex-direction:column;align-items:center;padding:28px 20px 20px;text-align:center}
+.profile-avatar{width:80px;height:80px;border-radius:24px;background:linear-gradient(135deg,var(--orange),var(--orange2));display:grid;place-items:center;font-size:36px;margin-bottom:14px;box-shadow:0 0 30px rgba(255,140,66,.3)}
+.profile-name{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.profile-role{font-size:13px;color:var(--sub);margin-top:4px}
+.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--bdr);border-radius:14px;overflow:hidden;margin-top:16px;width:100%}
+.ps-item{background:var(--s2);padding:12px 8px;text-align:center}
+.ps-num{font-size:20px;font-weight:800}
+.ps-label{font-size:10px;color:var(--sub);margin-top:2px;font-weight:600}
+.logout-btn{width:100%;padding:14px;background:rgba(255,107,107,.1);color:var(--red);border:1.5px solid rgba(255,107,107,.25);border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-top:16px}
+
+/* DETAIL VIEW */
+#detail{background:var(--bg)}
+.detail-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 14px 100px}
+.detail-hero{background:var(--s2);border-radius:var(--rx);padding:20px;margin-bottom:16px;border:1px solid var(--bdr)}
+.detail-title{font-size:22px;font-weight:800;letter-spacing:-.5px;margin:12px 0 6px}
+.detail-budget{font-size:28px;font-weight:800;color:var(--green);margin:8px 0}
+.detail-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.detail-section{margin-bottom:16px}
+.detail-section h3{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--sub);margin-bottom:10px}
+.detail-section p{font-size:14px;line-height:1.6;color:var(--sub)}
+.bid-bar{position:fixed;bottom:0;left:0;right:0;max-width:440px;margin:0 auto;background:var(--s1);border-top:1px solid var(--bdr);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:50}
+.bid-price{background:var(--s2);border:1.5px solid var(--bdr2);border-radius:12px;padding:12px 14px;color:var(--text);font-size:16px;font-family:'Manrope',sans-serif;font-weight:700;width:130px;outline:none}
+.bid-price:focus{border-color:var(--green)}
+.bid-price::placeholder{color:var(--dim);font-size:13px}
+
+/* NOTIFICATION */
+.notif-toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--s1);border:1px solid var(--green);border-radius:12px;padding:12px 18px;font-size:13px;font-weight:600;color:var(--green);z-index:999;transition:transform .3s ease;white-space:nowrap;max-width:calc(100% - 32px);text-align:center}
+.notif-toast.show{transform:translateX(-50%) translateY(0)}
+
+/* REVIEWS */
+.review-item{background:var(--s3);border-radius:12px;padding:12px;margin-bottom:8px}
+.review-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.review-name{font-size:13px;font-weight:700}
+.review-stars{font-size:12px;margin-left:auto}
+.review-text{font-size:12px;color:var(--sub);line-height:1.5}
+
+/* BIDS LIST */
+.bid-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--bdr)}
+.bid-item:last-child{border-bottom:none}
+.bid-avatar{width:36px;height:36px;border-radius:10px;background:var(--s3);display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.bid-name{font-size:14px;font-weight:600}
+.bid-spec{font-size:11px;color:var(--sub)}
+.bid-amount{margin-left:auto;font-size:15px;font-weight:800;color:var(--green)}
+.accept-bid-btn{padding:6px 12px;background:var(--green);color:#0e0e12;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.accept-bid-btn:active{opacity:.8}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ─── SPLASH ─── -->
+<div id="splash" class="screen active">
+  <div class="splash-bg"></div>
+  <div class="splash-logo">🏗️</div>
+  <div class="splash-title">Build<span>Nest</span></div>
+  <div class="splash-sub">Connect homeowners, contractors & industries — all in one place.</div>
+  <button class="splash-btn" onclick="showScreen('role-select')">Get Started →</button>
+  <div class="splash-login" onclick="demoLogin()">Already have an account? <span>Sign In</span></div>
+</div>
+
+<!-- ─── ROLE SELECT ─── -->
+<div id="role-select" class="screen">
+  <div style="padding:24px 20px;flex:1;overflow-y:auto">
+    <div class="back-btn" onclick="showScreen('splash')">←</div>
+    <div class="page-title">Who are you?</div>
+    <div class="page-sub">Choose your role. You can always switch later.</div>
+    <div class="role-cards">
+      <div class="role-card" id="role-homeowner" onclick="selectRole('homeowner')">
+        <div class="role-icon ri-home">🏠</div>
+        <div class="role-info">
+          <h3>Homeowner / Person</h3>
+          <p>Post your dream project & get matched with trusted local contractors.</p>
+        </div>
+        <div class="role-check" id="check-homeowner"></div>
+      </div>
+      <div class="role-card" id="role-contractor" onclick="selectRole('contractor')">
+        <div class="role-icon ri-hard">👷</div>
+        <div class="role-info">
+          <h3>Contractor / Builder</h3>
+          <p>Civil engineer, builder, fire company, plumber — find contracts near you.</p>
+        </div>
+        <div class="role-check" id="check-contractor"></div>
+      </div>
+      <div class="role-card" id="role-industry" onclick="selectRole('industry')">
+        <div class="role-icon ri-ind">🏭</div>
+        <div class="role-info">
+          <h3>Big Industry</h3>
+          <p>Post large tenders for apartments, roads, factories & infrastructure.</p>
+        </div>
+        <div class="role-check" id="check-industry"></div>
+      </div>
+    </div>
+    <button class="continue-btn" id="role-continue" disabled onclick="showScreen('register')">Continue</button>
+  </div>
+</div>
+
+<!-- ─── REGISTER ─── -->
+<div id="register" class="screen">
+  <div class="reg-inner">
+    <div class="back-btn" onclick="showScreen('role-select')">←</div>
+    <div class="page-title" style="margin-top:20px" id="reg-title">Create Account</div>
+    <div class="page-sub" id="reg-sub">Fill in your details to get started.</div>
+    <div style="margin-top:24px" id="reg-form"></div>
+    <button class="continue-btn" style="margin-top:8px" onclick="doRegister()">Create Account 🚀</button>
+  </div>
+</div>
+
+<!-- ─── MAIN DASHBOARD ─── -->
+<div id="dashboard" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">🏗️</div>
+    <div class="topbar-title">Build<span>Nest</span></div>
+    <div class="topbar-user">
+      <div class="user-wrap">
+        <div class="user-avatar" id="user-avatar" onclick="showTab('profile')">U</div>
+      </div>
+    </div>
+  </div>
+  <div class="dash-scroll">
+    <div class="dash-inner" id="dash-content"></div>
+  </div>
+  <div class="bottom-nav nav3" id="bottom-nav"></div>
+  <button class="fab" id="fab-btn" onclick="openPostModal()">＋</button>
+</div>
+
+<!-- ─── DETAIL ─── -->
+<div id="detail" class="screen">
+  <div class="topbar">
+    <div class="back-btn" onclick="closeDetail()">←</div>
+    <div class="topbar-title" id="detail-topbar-title" style="margin-left:10px">Details</div>
+  </div>
+  <div class="detail-scroll" id="detail-content"></div>
+</div>
+
+<!-- ─── POST PROJECT MODAL ─── -->
+<div class="modal-overlay" id="post-modal" onclick="closeModal('post-modal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="post-modal-title">Post a Project</div>
+    <div id="post-modal-form"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('post-modal')">Cancel</button>
+      <button class="btn-primary" onclick="submitProject()">Post Now 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST ─── -->
+<div class="notif-toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let currentUser = null;
+let selectedRole = null;
+let currentTab = 'home';
+let detailData = null;
+
+const SPECS = ['Civil Engineer','General Builder','Electrician','Plumber','Fire Safety','Road Construction','Steel & Concrete','Interior Design','HVAC','Architecture'];
+
+// ── SEED DATA ──
+let db = {
+  contractors: [
+    {id:'c1',name:'Rajesh Kumar',spec:['Civil Engineer','Steel & Concrete'],city:'Mumbai',rating:4.8,jobs:34,reviews:[{name:'Vikram S',stars:5,text:'Exceptional quality. Finished ahead of schedule.'},{name:'Priya M',stars:5,text:'Very professional team!'}]},
+    {id:'c2',name:'Sneha Builders Pvt.',spec:['General Builder','HVAC'],city:'Pune',rating:4.5,jobs:21,reviews:[{name:'Ankit R',stars:4,text:'Good work, slight delay but quality is great.'}]},
+    {id:'c3',name:'FireShield Co.',spec:['Fire Safety','Electrician'],city:'Delhi',rating:4.9,jobs:58,reviews:[{name:'Meena T',stars:5,text:'Top-notch fire safety installation.'}]},
+    {id:'c4',name:'RoadMaster Infra',spec:['Road Construction','Civil Engineer'],city:'Chennai',rating:4.7,jobs:12,reviews:[]},
+    {id:'c5',name:'ArcVision Design',spec:['Architecture','Interior Design'],city:'Bangalore',rating:5.0,jobs:9,reviews:[{name:'Suresh B',stars:5,text:'Stunning design work!'}]},
+  ],
+  homeProjects: [
+    {id:'p1',title:'3BHK House Construction',desc:'Need a contractor to build a 3BHK house on a 1200 sq ft plot. Ground + 1 floor. Looking for quality materials.',budget:'₹45–55 Lakhs',city:'Pune',type:'Residential',status:'Open',bids:[{cid:'c1',name:'Rajesh Kumar',amount:'₹48 Lakhs',spec:'Civil Engineer'},{cid:'c2',name:'Sneha Builders',amount:'₹47 Lakhs',spec:'General Builder'}],postedBy:'u1',postedByName:'Amit Sharma'},
+    {id:'p2',title:'Commercial Shop Renovation',desc:'Complete renovation of 600 sq ft commercial shop including flooring, false ceiling, electrical and plumbing.',budget:'₹8–12 Lakhs',city:'Mumbai',type:'Commercial',status:'Open',bids:[],postedBy:'u2',postedByName:'Priya Desai'},
+  ],
+  industryContracts: [
+    {id:'i1',title:'24-Storey Apartment Complex',company:'Godrej Properties',icon:'🏢',desc:'Construction of a 24-floor luxury apartment complex with 180 units, basement parking, and amenities. RERA approved. EOI open.',budget:'₹120 Cr',city:'Hyderabad',type:'Residential Complex',deadline:'Jun 15, 2025',category:'Building',bids:[{cid:'c1',name:'Rajesh Kumar',amount:'₹118 Cr'},{cid:'c4',name:'RoadMaster Infra',amount:'₹122 Cr'}]},
+    {id:'i2',title:'State Highway 4-Lane Expansion',company:'NHAI',icon:'🛣️',desc:'Widening of 45 km stretch of SH-34 from 2-lane to 4-lane with service roads, drainage and underpasses.',budget:'₹340 Cr',city:'Nagpur',type:'Road & Highway',deadline:'Aug 30, 2025',category:'Infrastructure',bids:[]},
+    {id:'i3',title:'Auto Component Factory Setup',company:'Tata Motors Ltd.',icon:'🏭',desc:'Greenfield factory setup of 2 lakh sq ft including civil, structural, electrical, HVAC and fire safety.',budget:'₹85 Cr',city:'Pune',type:'Industrial',deadline:'Jul 1, 2025',category:'Industrial',bids:[{cid:'c3',name:'FireShield Co.',amount:'₹82 Cr'}]},
+    {id:'i4',title:'District Hospital Expansion',company:'Maharashtra Govt.',icon:'🏥',desc:'New OPD block, ICU wing and 200-bed ward construction. Medical grade civil and electrical work required.',budget:'₹60 Cr',city:'Nashik',type:'Healthcare',deadline:'Sep 10, 2025',category:'Healthcare',bids:[]},
+  ]
+};
+
+// ── HELPERS ──
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ── ROLE SELECT ──
+function selectRole(role){
+  selectedRole=role;
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('.role-check').forEach(c=>{c.textContent='';});
+  document.getElementById('role-'+role).classList.add('selected');
+  document.getElementById('check-'+role).textContent='✓';
+  document.getElementById('role-continue').disabled=false;
+  buildRegForm();
+}
+
+// ── REGISTER FORM ──
+function buildRegForm(){
+  const titles={homeowner:'Join as Homeowner',contractor:'Join as Contractor',industry:'Join as Industry'};
+  const subs={homeowner:'Post projects & hire the best builders near you.',contractor:'Browse contracts & grow your business.',industry:'Post large tenders & find top contractors.'};
+  document.getElementById('reg-title').textContent=titles[selectedRole];
+  document.getElementById('reg-sub').textContent=subs[selectedRole];
+  let html=`
+    <div class="form-group"><label class="form-label">Full Name / Company</label><input class="form-input" id="r-name" placeholder="e.g. Amit Sharma" /></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="r-email" type="email" placeholder="you@email.com" /></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">City</label><input class="form-input" id="r-city" placeholder="Mumbai" /></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="r-phone" type="tel" placeholder="9XXXXXXXXX" /></div>
+    </div>`;
+  if(selectedRole==='contractor'){
+    html+=`<div class="form-group"><label class="form-label">Specializations (pick all that apply)</label><div class="spec-chips">${SPECS.map(s=>`<div class="spec-chip" onclick="toggleSpec(this)">${s}</div>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">Experience (years)</label><input class="form-input" id="r-exp" type="number" placeholder="e.g. 8" /></div>`;
+  }
+  if(selectedRole==='industry'){
+    html+=`<div class="form-group"><label class="form-label">Industry Type</label><select class="form-input" id="r-indtype"><option value="">Select...</option><option>Real Estate / Developer</option><option>Government / PSU</option><option>Manufacturing</option><option>Healthcare</option><option>Hospitality</option><option>Infrastructure</option></select></div>`;
+  }
+  document.getElementById('reg-form').innerHTML=html;
+}
+function toggleSpec(el){el.classList.toggle('on')}
+
+// ── DO REGISTER ──
+function doRegister(){
+  const name=document.getElementById('r-name')?.value.trim();
+  const city=document.getElementById('r-city')?.value.trim();
+  if(!name||!city){showToast('⚠️ Please fill in required fields');return;}
+  const specs=selectedRole==='contractor'?[...document.querySelectorAll('.spec-chip.on')].map(e=>e.textContent):[];
+  currentUser={id:'u'+Date.now(),name,city,role:selectedRole,specs,avatar:name.charAt(0).toUpperCase(),jobs:0,projects:0};
+  document.getElementById('user-avatar').textContent=currentUser.avatar;
+  buildDashboard();
+  showScreen('dashboard');
+  showToast('🎉 Welcome to BuildNest, '+name+'!');
+}
+
+// ── DEMO LOGIN ──
+function demoLogin(){
+  currentUser={id:'demo1',name:'Vikram Patel',city:'Mumbai',role:'homeowner',specs:[],avatar:'V',jobs:2,projects:2};
+  document.getElementById('user-avatar').textContent='V';
+  buildDashboard();showScreen('dashboard');showToast('👋 Welcome back, Vikram!');
+}
+
+// ── BUILD DASHBOARD ──
+function buildDashboard(){
+  const nav=document.getElementById('bottom-nav');
+  const fab=document.getElementById('fab-btn');
+  if(currentUser.role==='homeowner'){
+    nav.innerHTML=navItem('home','🏠','Home')+navItem('search','🔍','Contractors')+navItem('profile','👤','Profile');
+    nav.className='bottom-nav nav3';
+    fab.style.display='grid';
+  } else if(currentUser.role==='contractor'){
+    nav.innerHTML=navItem('home','💼','Contracts')+navItem('industry','🏭','Tenders')+navItem('mybids','📋','My Bids')+navItem('profile','👤','Profile');
+    nav.className='bottom-nav nav4';
+    fab.style.display='none';
+  } else {
+    nav.innerHTML=navItem('home','📋','My Tenders')+navItem('search','🔍','Contractors')+navItem('profile','👤','Profile');
+    nav.className='bottom-nav nav3';
+    fab.style.display='grid';
+  }
+  showTab('home');
+}
+
+function navItem(id,icon,label){
+  return `<div class="nav-item" id="nav-${id}" onclick="showTab('${id}')">${icon}<div class="nav-label">${label}</div></div>`;
+}
+
+// ── SHOW TAB ──
+function showTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const ni=document.getElementById('nav-'+tab);if(ni)ni.classList.add('active');
+  const c=document.getElementById('dash-content');
+  if(currentUser.role==='homeowner') renderHomeowner(tab,c);
+  else if(currentUser.role==='contractor') renderContractor(tab,c);
+  else renderIndustry(tab,c);
+}
+
+// ─────────────────────── HOMEOWNER ───────────────────────
+function renderHomeowner(tab,c){
+  if(tab==='home') c.innerHTML=homeownerHome();
+  else if(tab==='search') c.innerHTML=homeownerSearch();
+  else if(tab==='profile') c.innerHTML=profileView();
+}
+
+function homeownerHome(){
+  const myProjects=db.homeProjects.filter(p=>p.postedBy===currentUser.id||currentUser.id==='demo1');
+  return `<div class="greeting"><h2>Hey, ${currentUser.name.split(' ')[0]} 👋</h2><p>Here's your project dashboard</p></div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num" style="color:var(--orange)">${myProjects.length}</div><div class="stat-label">My Projects</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">${myProjects.reduce((a,p)=>a+p.bids.length,0)}</div><div class="stat-label">Total Bids</div></div>
+  </div>
+  <div class="section-head"><div class="section-title">My Projects</div><div class="see-all" onclick="openPostModal()">+ New</div></div>
+  ${myProjects.length===0?`<div class="empty"><div class="empty-icon">🏗️</div><h3>No projects yet</h3><p>Tap the + button to post your first project and get bids from contractors.</p></div>`
+  :myProjects.map(p=>`
+    <div class="project-card" onclick="showProjectDetail('${p.id}')">
+      <div class="pc-top">
+        <div>
+          <div class="pc-title">${p.title}</div>
+          <div class="pc-meta">
+            <span class="card-tag tag-orange">${p.type}</span>
+            <span class="card-tag tag-green">${p.status}</span>
+          </div>
+        </div>
+      </div>
+      <div class="pc-meta">
+        <span class="pc-loc">📍 ${p.city}</span>
+        <span class="pc-bids">💼 ${p.bids.length} bid${p.bids.length!==1?'s':''}</span>
+        <span class="pc-bids" style="margin-left:auto;color:var(--green);font-weight:700">${p.budget}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${p.bids.length>0?'60%':'15%'}"></div></div>
+    </div>`).join('')}
+  <div class="section-head" style="margin-top:20px"><div class="section-title">Nearby Contractors</div></div>
+  ${db.contractors.slice(0,3).map(renderContractorCard).join('')}`;
+}
+
+function homeownerSearch(){
+  return `<div class="section-head"><div class="section-title">All Contractors</div></div>
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="filterContractors(this,'all')">All</div>
+    <div class="inner-tab" onclick="filterContractors(this,'Civil Engineer')">Civil</div>
+    <div class="inner-tab" onclick="filterContractors(this,'Fire Safety')">Fire</div>
+    <div class="inner-tab" onclick="filterContractors(this,'Architecture')">Arch</div>
+  </div>
+  <div id="contractor-list">${db.contractors.map(renderContractorCard).join('')}</div>`;
+}
+
+function filterContractors(el,filter){
+  document.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const list=filter==='all'?db.contractors:db.contractors.filter(c=>c.spec.includes(filter));
+  document.getElementById('contractor-list').innerHTML=list.map(renderContractorCard).join('');
+}
+
+function renderContractorCard(c){
+  return `<div class="contractor-card" onclick="showContractorDetail('${c.id}')">
+    <div class="cc-top">
+      <div class="cc-avatar">👷</div>
+      <div><div class="cc-name">${c.name}</div><div class="cc-spec">${c.spec.slice(0,2).join(' · ')}</div></div>
+      <div class="cc-rating">⭐ ${c.rating}</div>
+    </div>
+    <div class="cc-bottom">
+      <span class="cc-stat">📍 <b>${c.city}</b></span>
+      <span class="cc-stat">✅ <b>${c.jobs}</b> jobs done</span>
+      <span class="cc-stat" style="margin-left:auto">${c.spec.slice(0,1).map(s=>`<span class="card-tag tag-blue">${s}</span>`).join('')}</span>
+    </div>
+  </div>`;
+}
+
+// ─────────────────────── CONTRACTOR ───────────────────────
+function renderContractor(tab,c){
+  if(tab==='home') c.innerHTML=contractorHome();
+  else if(tab==='industry') c.innerHTML=contractorIndustry();
+  else if(tab==='mybids') c.innerHTML=contractorMyBids();
+  else if(tab==='profile') c.innerHTML=profileView();
+}
+
+function contractorHome(){
+  return `<div class="greeting"><h2>Find Work, ${currentUser.name.split(' ')[0]} 💼</h2><p>Home & commercial projects near you</p></div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${db.homeProjects.length}</div><div class="stat-label">Open Projects</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">₹${(45+55)/2}L</div><div class="stat-label">Avg Value</div></div>
+  </div>
+  <div class="section-head"><div class="section-title">Home & Commercial</div></div>
+  ${db.homeProjects.map(p=>`
+    <div class="contract-card" onclick="showProjectDetail('${p.id}')">
+      <div class="ctr-top">
+        <div class="ctr-icon" style="background:rgba(255,140,66,.1)">🏠</div>
+        <div>
+          <div class="ctr-title">${p.title}</div>
+          <div class="ctr-company">Posted by ${p.postedByName}</div>
+        </div>
+      </div>
+      <div class="ctr-bottom">
+        <span class="ctr-budget">${p.budget}</span>
+        <span class="ctr-loc">📍 ${p.city}</span>
+        <span class="ctr-deadline">${p.bids.length} bid${p.bids.length!==1?'s':''}</span>
+      </div>
+    </div>`).join('')}`;
+}
+
+function contractorIndustry(){
+  const cats=['All','Building','Infrastructure','Industrial','Healthcare'];
+  return `<div class="greeting"><h2>Industry Tenders 🏭</h2><p>Large contracts from top companies</p></div>
+  <div class="inner-tabs" id="ind-tabs">
+    ${cats.map((c,i)=>`<div class="inner-tab${i===0?' active':''}" onclick="filterIndustry(this,'${c}')">${c}</div>`).join('')}
+  </div>
+  <div id="industry-list">${db.industryContracts.map(renderIndustryCard).join('')}</div>`;
+}
+
+function filterIndustry(el,cat){
+  document.querySelectorAll('#ind-tabs .inner-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const list=cat==='All'?db.industryContracts:db.industryContracts.filter(c=>c.category===cat);
+  document.getElementById('industry-list').innerHTML=list.map(renderIndustryCard).join('');
+}
+
+function renderIndustryCard(c){
+  const tagColors={Building:'tag-orange',Infrastructure:'tag-blue',Industrial:'tag-purple',Healthcare:'tag-green'};
+  return `<div class="contract-card" onclick="showIndustryDetail('${c.id}')">
+    <div class="ctr-top">
+      <div class="ctr-icon" style="background:rgba(181,123,238,.12);font-size:24px">${c.icon}</div>
+      <div>
+        <div class="ctr-title">${c.title}</div>
+        <div class="ctr-company">${c.company}</div>
+      </div>
+    </div>
+    <div class="ctr-bottom">
+      <span class="ctr-budget">${c.budget}</span>
+      <span class="ctr-loc">📍 ${c.city}</span>
+      <span class="ctr-deadline">🗓 ${c.deadline}</span>
+    </div>
+  </div>`;
+}
+
+function contractorMyBids(){
+  const myBids=[];
+  db.homeProjects.forEach(p=>p.bids.forEach(b=>{if(b.cid===currentUser.id||currentUser.id==='demo1')myBids.push({...b,projectTitle:p.title,budget:p.budget,type:'Home'})}));
+  db.industryContracts.forEach(p=>p.bids.forEach(b=>{if(b.cid===currentUser.id)myBids.push({...b,projectTitle:p.title,budget:p.budget,type:'Industry'})}));
+  if(myBids.length===0)return `<div class="empty" style="margin-top:60px"><div class="empty-icon">📋</div><h3>No bids yet</h3><p>Browse contracts and submit your first bid to get started.</p></div>`;
+  return `<div class="section-head"><div class="section-title">My Bids (${myBids.length})</div></div>
+  ${myBids.map(b=>`<div class="card"><div class="pc-title">${b.projectTitle}</div><div class="pc-meta" style="margin-top:8px"><span class="card-tag ${b.type==='Home'?'tag-orange':'tag-purple'}">${b.type}</span><span style="margin-left:auto;color:var(--green);font-weight:800;font-size:16px">${b.amount}</span></div></div>`).join('')}`;
+}
+
+// ─────────────────────── INDUSTRY ───────────────────────
+function renderIndustry(tab,c){
+  if(tab==='home') c.innerHTML=industryHome();
+  else if(tab==='search') c.innerHTML=homeownerSearch();
+  else if(tab==='profile') c.innerHTML=profileView();
+}
+
+function industryHome(){
+  const myContracts=db.industryContracts.slice(0,2);
+  return `<div class="greeting"><h2>Your Tenders 🏭</h2><p>Manage your posted contracts</p></div>
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num" style="color:var(--purple)">${myContracts.length}</div><div class="stat-label">Active Tenders</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">${myContracts.reduce((a,c)=>a+c.bids.length,0)}</div><div class="stat-label">Total Bids</div></div>
+  </div>
+  <div class="section-head"><div class="section-title">My Tenders</div><div class="see-all" onclick="openPostModal()">+ New</div></div>
+  ${myContracts.map(c=>`
+    <div class="contract-card" onclick="showIndustryDetail('${c.id}')">
+      <div class="ctr-top">
+        <div class="ctr-icon" style="background:rgba(181,123,238,.12);font-size:24px">${c.icon}</div>
+        <div><div class="ctr-title">${c.title}</div><div class="ctr-company">${c.company}</div></div>
+      </div>
+      <div class="ctr-bottom">
+        <span class="ctr-budget">${c.budget}</span>
+        <span class="ctr-loc">📍 ${c.city}</span>
+        <span style="margin-left:auto"><span class="card-tag tag-purple">${c.bids.length} bids</span></span>
+      </div>
+    </div>`).join('')}`;
+}
+
+// ─────────────────────── PROFILE ───────────────────────
+function profileView(){
+  const roleLabel={homeowner:'Homeowner',contractor:'Contractor / Builder',industry:'Industry / Company'};
+  return `<div class="profile-header">
+    <div class="profile-avatar">${currentUser.avatar}</div>
+    <div class="profile-name">${currentUser.name}</div>
+    <div class="profile-role">${roleLabel[currentUser.role]} · 📍 ${currentUser.city}</div>
+    <div class="profile-stats" style="margin-top:20px">
+      <div class="ps-item"><div class="ps-num" style="color:var(--orange)">${currentUser.role==='contractor'?db.homeProjects.length+db.industryContracts.length:2}</div><div class="ps-label">${currentUser.role==='contractor'?'Available':'Projects'}</div></div>
+      <div class="ps-item"><div class="ps-num" style="color:var(--green)">0</div><div class="ps-label">Completed</div></div>
+      <div class="ps-item"><div class="ps-num" style="color:var(--blue)">${currentUser.role==='contractor'?'4.8':'—'}</div><div class="ps-label">Rating</div></div>
+    </div>
+  </div>
+  ${currentUser.specs&&currentUser.specs.length?`<div class="card"><div class="card-label">Specializations</div><div class="spec-chips">${currentUser.specs.map(s=>`<span class="spec-chip on">${s}</span>`).join('')}</div></div>`:''}
+  <div class="card card-sm" style="display:flex;align-items:center;gap:12px;cursor:pointer"><span style="font-size:20px">🔔</span><span style="font-weight:600">Notifications</span><span style="margin-left:auto;color:var(--sub)">›</span></div>
+  <div class="card card-sm" style="display:flex;align-items:center;gap:12px;cursor:pointer"><span style="font-size:20px">🔒</span><span style="font-weight:600">Privacy & Security</span><span style="margin-left:auto;color:var(--sub)">›</span></div>
+  <div class="card card-sm" style="display:flex;align-items:center;gap:12px;cursor:pointer"><span style="font-size:20px">💬</span><span style="font-weight:600">Help & Support</span><span style="margin-left:auto;color:var(--sub)">›</span></div>
+  <button class="logout-btn" onclick="logout()">🚪 Log Out</button>`;
+}
+
+// ─────────────────────── DETAIL VIEWS ───────────────────────
+function showProjectDetail(id){
+  detailData={type:'project',id};
+  const p=db.homeProjects.find(x=>x.id===id);
+  if(!p)return;
+  document.getElementById('detail-topbar-title').textContent='Project Details';
+  const isOwner=p.postedBy===currentUser.id||currentUser.id==='demo1';
+  const isContractor=currentUser.role==='contractor';
+  let bidsHtml='';
+  if(isOwner&&p.bids.length>0){
+    bidsHtml=`<div class="detail-section"><h3>Bids Received (${p.bids.length})</h3>
+    ${p.bids.map(b=>`<div class="bid-item"><div class="bid-avatar">👷</div><div><div class="bid-name">${b.name}</div><div class="bid-spec">${b.spec}</div></div><div style="text-align:right"><div class="bid-amount">${b.amount}</div>${isOwner?`<button class="accept-bid-btn" onclick="acceptBid('${b.cid}','${id}')">Accept ✓</button>`:''}</div></div>`).join('')}
+    </div>`;
+  }
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-hero">
+      <span class="card-tag tag-orange">${p.type}</span>
+      <div class="detail-title">${p.title}</div>
+      <div class="detail-budget">${p.budget}</div>
+      <div class="detail-meta"><span class="card-tag tag-green">${p.status}</span><span class="card-tag tag-blue">📍 ${p.city}</span><span class="card-tag tag-purple">💼 ${p.bids.length} Bids</span></div>
+    </div>
+    <div class="detail-section"><h3>Description</h3><p>${p.desc}</p></div>
+    <div class="detail-section"><h3>Posted By</h3><p>${p.postedByName}</p></div>
+    ${bidsHtml}
+    ${isContractor?`<div style="height:80px"></div><div class="bid-bar"><input class="bid-price" id="bid-amount" placeholder="Your bid (e.g. ₹48L)" /><button class="btn-primary" style="flex:1" onclick="submitBid('${id}','home')">Submit Bid 💼</button></div>`:''}`;
+  showScreen('detail');
+}
+
+function showContractorDetail(id){
+  const c=db.contractors.find(x=>x.id===id);if(!c)return;
+  document.getElementById('detail-topbar-title').textContent='Contractor';
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-hero" style="text-align:center">
+      <div style="width:70px;height:70px;background:var(--s3);border-radius:20px;display:grid;place-items:center;font-size:34px;margin:0 auto 12px">👷</div>
+      <div class="detail-title">${c.name}</div>
+      <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px">${c.spec.map(s=>`<span class="card-tag tag-blue">${s}</span>`).join('')}</div>
+      <div style="margin-top:12px;font-size:22px;font-weight:800;color:#ffd060">⭐ ${c.rating} <span style="font-size:14px;color:var(--sub);font-weight:500">rating</span></div>
+    </div>
+    <div class="detail-section"><h3>Details</h3>
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-num" style="color:var(--orange)">${c.jobs}</div><div class="stat-label">Jobs Done</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)">📍</div><div class="stat-label">${c.city}</div></div>
+      </div>
+    </div>
+    ${c.reviews.length?`<div class="detail-section"><h3>Reviews</h3>${c.reviews.map(r=>`<div class="review-item"><div class="review-top"><div class="review-name">${r.name}</div><div class="review-stars">${'⭐'.repeat(r.stars)}</div></div><div class="review-text">${r.text}</div></div>`).join('')}</div>`:''}
+    <button class="btn-full" onclick="showToast('📩 Message sent to ${c.name}!')">Message Contractor</button>
+    <button class="btn-full outline" style="margin-top:10px" onclick="showToast('✅ ${c.name} shortlisted!')">Shortlist</button>`;
+  showScreen('detail');
+}
+
+function showIndustryDetail(id){
+  const c=db.industryContracts.find(x=>x.id===id);if(!c)return;
+  detailData={type:'industry',id};
+  document.getElementById('detail-topbar-title').textContent='Tender Details';
+  const isContractor=currentUser.role==='contractor';
+  const isIndustry=currentUser.role==='industry';
+  let bidsHtml='';
+  if(isIndustry&&c.bids.length>0){
+    bidsHtml=`<div class="detail-section"><h3>Bids Received (${c.bids.length})</h3>
+    ${c.bids.map(b=>`<div class="bid-item"><div class="bid-avatar">👷</div><div><div class="bid-name">${b.name}</div></div><div style="text-align:right"><div class="bid-amount">${b.amount}</div><button class="accept-bid-btn" onclick="acceptBid('${b.cid}','${id}')">Award ✓</button></div></div>`).join('')}</div>`;
+  }
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-hero">
+      <div style="font-size:40px;margin-bottom:10px">${c.icon}</div>
+      <span class="card-tag tag-purple">${c.type}</span>
+      <div class="detail-title">${c.title}</div>
+      <div class="detail-budget">${c.budget}</div>
+      <div class="detail-meta"><span class="card-tag tag-blue">📍 ${c.city}</span><span class="card-tag tag-orange">🗓 ${c.deadline}</span><span class="card-tag tag-green">${c.bids.length} Bids</span></div>
+    </div>
+    <div class="detail-section"><h3>Client</h3><p>${c.company}</p></div>
+    <div class="detail-section"><h3>Scope of Work</h3><p>${c.desc}</p></div>
+    ${bidsHtml}
+    ${isContractor?`<div style="height:80px"></div><div class="bid-bar"><input class="bid-price" id="bid-amount" placeholder="Your bid (e.g. ₹82 Cr)" /><button class="btn-primary" style="flex:1" onclick="submitBid('${id}','industry')">Submit Bid 💼</button></div>`:''}`;
+  showScreen('detail');
+}
+
+function closeDetail(){
+  showScreen('dashboard');
+  showTab(currentTab);
+}
+
+// ─────────────────────── BIDDING ───────────────────────
+function submitBid(projectId,type){
+  const amt=document.getElementById('bid-amount')?.value.trim();
+  if(!amt){showToast('⚠️ Enter your bid amount');return;}
+  if(type==='home'){
+    const p=db.homeProjects.find(x=>x.id===projectId);
+    if(!p)return;
+    if(p.bids.find(b=>b.cid===currentUser.id)){showToast('⚠️ You already bid on this');return;}
+    p.bids.push({cid:currentUser.id,name:currentUser.name,amount:amt,spec:currentUser.specs[0]||'Contractor'});
+  } else {
+    const c=db.industryContracts.find(x=>x.id===projectId);
+    if(!c)return;
+    if(c.bids.find(b=>b.cid===currentUser.id)){showToast('⚠️ You already bid on this');return;}
+    c.bids.push({cid:currentUser.id,name:currentUser.name,amount:amt});
+  }
+  showToast('✅ Bid submitted successfully!');
+  closeDetail();
+}
+
+function acceptBid(contractorId,projectId){
+  showToast('🎉 Contract awarded! Both parties notified.');
+  setTimeout(()=>closeDetail(),1500);
+}
+
+// ─────────────────────── POST MODAL ───────────────────────
+function openPostModal(){
+  const isIndustry=currentUser.role==='industry';
+  document.getElementById('post-modal-title').textContent=isIndustry?'Post a Tender':'Post a Project';
+  document.getElementById('post-modal-form').innerHTML=isIndustry?industryPostForm():homeownerPostForm();
+  openModal('post-modal');
+}
+
+function homeownerPostForm(){
+  return `<div class="form-group"><label class="form-label">Project Title</label><input class="form-input" id="pm-title" placeholder="e.g. 3BHK House Construction" /></div>
+  <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" id="pm-desc" rows="3" placeholder="Describe what you need..." style="resize:none"></textarea></div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Budget Range</label><input class="form-input" id="pm-budget" placeholder="₹40–50 Lakhs" /></div>
+    <div class="form-group"><label class="form-label">City</label><input class="form-input" id="pm-city" placeholder="${currentUser.city}" /></div>
+  </div>
+  <div class="form-group"><label class="form-label">Project Type</label>
+    <select class="form-input" id="pm-type"><option>Residential</option><option>Commercial</option><option>Renovation</option><option>Interior</option></select></div>`;
+}
+
+function industryPostForm(){
+  return `<div class="form-group"><label class="form-label">Tender Title</label><input class="form-input" id="pm-title" placeholder="e.g. 24-Storey Apartment Complex" /></div>
+  <div class="form-group"><label class="form-label">Scope of Work</label><textarea class="form-input" id="pm-desc" rows="3" placeholder="Describe the project scope..." style="resize:none"></textarea></div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Contract Value</label><input class="form-input" id="pm-budget" placeholder="₹120 Cr" /></div>
+    <div class="form-group"><label class="form-label">Location</label><input class="form-input" id="pm-city" placeholder="${currentUser.city}" /></div>
+  </div>
+  <div class="form-group"><label class="form-label">Deadline</label><input class="form-input" id="pm-deadline" type="date" /></div>
+  <div class="form-group"><label class="form-label">Category</label>
+    <select class="form-input" id="pm-cat"><option>Building</option><option>Infrastructure</option><option>Industrial</option><option>Healthcare</option></select></div>`;
+}
+
+function submitProject(){
+  const title=document.getElementById('pm-title')?.value.trim();
+  const desc=document.getElementById('pm-desc')?.value.trim();
+  const budget=document.getElementById('pm-budget')?.value.trim();
+  const city=document.getElementById('pm-city')?.value.trim()||currentUser.city;
+  if(!title||!budget){showToast('⚠️ Please fill in title and budget');return;}
+  if(currentUser.role==='industry'){
+    const cat=document.getElementById('pm-cat')?.value||'Building';
+    const deadline=document.getElementById('pm-deadline')?.value||'TBD';
+    db.industryContracts.unshift({id:'i'+Date.now(),title,company:currentUser.name,icon:'🏗️',desc:desc||'',budget,city,type:cat,deadline,category:cat,bids:[]});
+  } else {
+    const type=document.getElementById('pm-type')?.value||'Residential';
+    db.homeProjects.unshift({id:'p'+Date.now(),title,desc:desc||'',budget,city,type,status:'Open',bids:[],postedBy:currentUser.id,postedByName:currentUser.name});
+  }
+  closeModal('post-modal');
+  showToast('🎉 Project posted! Contractors will bid soon.');
+  showTab('home');
+}
+
+function logout(){
+  currentUser=null;selectedRole=null;
+  showScreen('splash');
+  showToast('👋 Logged out. See you soon!');
+}
+</script>
+</div>
+</body>
+</html>
